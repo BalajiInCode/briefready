@@ -64,15 +64,6 @@ const KEY_DECISIONS: { category: string; text: string; question: string; priorit
   { category: "done", text: "Definition of done", question: "How will we both know the work is finished and accepted?", priority: "important" },
 ];
 
-const DECISION_REQUEST_PATTERNS: Record<string, RegExp> = {
-  pages: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*[- ]?\s*(?:pages?|screens?)\b|\b(?:home|about|products?|contact|faq|services?|gallery|blog|pricing|menu|portfolio|testimonials?)\b\s*(?:,|\/|&|\band\b)\s*\b(?:home|about|products?|contact|faq|services?|gallery|blog|pricing|menu|portfolio|testimonials?)\b/i,
-  feature: /\b(?:features?|functionality|booking|book|reservations?|reserve|online ordering|order(?:ing)?|checkout|payments?|search|login|sign[- ]?up|accounts?|shopping cart|newsletter|filters?)\b/i,
-  deadline: /\b(?:deadline|due date|launch date|launch by|asap|soon|(?:within|in)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:days?|weeks?|months?)|by\s+(?:(?:next|this)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+\d{1,2})?)\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/i,
-  content: /\b(?:content|copy|text|images?|photos?|logo|assets?)\b/i,
-  done: /\b(?:done|definition of done|acceptance criteria|accept(?:ed|ance)?|sign[- ]?off|finished|completed?)\b/i,
-  budget: /\b(?:budget|cost|price|pricing|spend|investment)\b|[$€£]\s?\d|\b\d+\s?(?:usd|dollars?|euros?|pounds?)\b/i,
-};
-
 const DECISION_QUESTION_PATTERNS: Record<string, RegExp> = {
   pages: /\b(?:pages?|screens?|page names?)\b/i,
   feature: /\b(?:features?|functionality)\b/i,
@@ -106,8 +97,10 @@ const VAGUE_WORDS: Record<string, string> = {
   modern: "Means different things to different people.",
   simple: "Needs a clear scope.",
   quickly: "Needs an exact date.",
+  jaldi: "Needs an exact date.",
   asap: "Needs an exact date.",
   soon: "Needs an exact date.",
+  flexible: "Needs a budget number or range.",
   nice: "Needs examples or references.",
   clean: "Needs examples or references.",
   professional: "Needs examples or references.",
@@ -263,24 +256,26 @@ export async function POST(req: Request) {
       reason = "Could not be verified in the original request.";
     }
     if (label === "missing") quote = "";
+    const decision = decisionCategory(it.category);
+    const fallbackText =
+      KEY_DECISIONS.find((k) => k.category === decision)?.text
+      ?? (decision === "budget" ? "Project budget" : quote || reason.trim() || "Unspecified requirement");
     return {
       id: `i${idx + 1}`,
       category: it.category ?? "other",
       label,
-      text: it.text ?? "",
+      text: (it.text ?? "").trim() || fallbackText,
       quote,
       reason,
     };
   });
 
-  // 3) Assumption guard: key decisions are always asked about
+  // 3) Assumption guard: key decisions are always asked about unless confirmed
   const questions: ClientQuestion[] = [];
   const validIds = new Set(items.map((i) => i.id));
-  const coveredDecisions = new Set<string>(
+  const confirmedDecisions = new Set<string>(
     DECISION_CATEGORIES.filter((category) =>
-      items.some((i) =>
-        decisionCategory(i.category) === category && (i.label === "confirmed" || i.label === "unclear"),
-      ) || DECISION_REQUEST_PATTERNS[category].test(request),
+      items.some((i) => decisionCategory(i.category) === category && i.label === "confirmed"),
     ),
   );
   for (const q of raw.questions ?? []) {
@@ -290,7 +285,7 @@ export async function POST(req: Request) {
     const priority = (["blocking", "important", "nice"] as Priority[]).includes(q.priority as Priority)
       ? (q.priority as Priority) : "important";
     const resolvedPriority = decision === "deadline" ? "blocking" : priority;
-    if (resolvedPriority === "blocking" && decision && coveredDecisions.has(decision)) continue;
+    if (resolvedPriority === "blocking" && decision && confirmedDecisions.has(decision)) continue;
     questions.push({
       question: q.question,
       priority: resolvedPriority,
@@ -298,10 +293,17 @@ export async function POST(req: Request) {
     });
   }
   KEY_DECISIONS.forEach((k, n) => {
-    if (items.some((i) => decisionCategory(i.category) === k.category) || coveredDecisions.has(k.category)) return;
-    const id = `k${n + 1}`;
-    items.push({ id, category: k.category, label: "missing", text: k.text, quote: "", reason: "Not mentioned in the request." });
-    questions.push({ question: k.question, priority: k.priority, relatesTo: id });
+    const existingItem = items.find((i) => decisionCategory(i.category) === k.category);
+    if (existingItem?.label === "confirmed") return;
+
+    const itemId = existingItem?.id ?? `k${n + 1}`;
+    if (!existingItem) {
+      items.push({ id: itemId, category: k.category, label: "missing", text: k.text, quote: "", reason: "Not mentioned in the request." });
+    }
+    const alreadyAsked = questions.some((q) => questionDecision(q, items) === k.category);
+    if (!alreadyAsked) {
+      questions.push({ question: k.question, priority: k.priority, relatesTo: itemId });
+    }
   });
 
   const order: Record<Priority, number> = { blocking: 0, important: 1, nice: 2 };
