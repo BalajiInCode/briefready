@@ -101,15 +101,24 @@ Sample 15 (Hinglish)
 2. Mobile & Edge-Case Check
 
 • Phone model & browser:Redmi A3x , Chrome
-• Fits mobile screen without horizontal scroll:
-• Paste, analyze, edit, and copy buttons work:
-• Empty or short input (< 10 chars) error check:
-• UI or layout issues found:
+• Fits mobile screen without horizontal scroll: No
+• Paste, analyze, edit, and copy buttons work:Yes all buttons work properly.
+• Empty or short input (< 10 chars) error check:yes
+• UI or layout issues found:None
+
 
 3. Final Summary
 
-• Matched fully (Yes):
-• Matched partly (Partly):
-• Did not match (No):
-• Bugs spotted (with sample number):
-• Ideas to improve the app:
+* Matched fully (Yes): 0
+* Matched partly (Partly): 15 (Samples 1–15)
+* Did not match (No): 0
+* Bugs spotted (with sample number):
+  * Sample 3 & Sample 14: Marked things as "Missing" even though the client clearly wrote them in the request (candle website in Sample 3, event photos in Sample 14).
+  * Samples 9, 10, 11, & 12: Asked website/app questions ("pages or screens" and "features") for graphic design and video editing requests.
+  * Sample 4: Asked the deadline question twice.
+  * Sample 6: Marked payment type as "Unclear" in Review, but forgot to add a question for it in Questions.
+* Ideas to improve the app:
+  * Detect the project type first so it stops asking about "pages or screens" for logos, posters, and videos.
+  * Double-check the client's message before marking an item as "Missing" so stated facts aren't missed.
+  * Remove duplicate questions (like asking the deadline twice).
+  * Always ask about the budget whenever the client forgets to mention one.
