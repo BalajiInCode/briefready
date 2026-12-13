@@ -263,7 +263,7 @@ export default function Home() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-950">BriefReady</h1>
             <p className="text-sm text-slate-600">
-              Turn messy client messages into scope-verified briefs, checklists, and the exact questions to ask.
+              Turn Messy client requests into quote-verified briefs, checklists, and clear questions.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
