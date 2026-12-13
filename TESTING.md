@@ -122,3 +122,22 @@ Sample 15 (Hinglish)
   * Double-check the client's message before marking an item as "Missing" so stated facts aren't missed.
   * Remove duplicate questions (like asking the deadline twice).
   * Always ask about the budget whenever the client forgets to mention one.
+
+---
+
+## 4. Re-Test After Bug Fixes (13/12/2026)
+
+* **Fixes deployed:**
+  * `app/page.tsx`: Added `min-w-0`, `break-words`, `overflow-x-auto` on the tab bar, full-width mobile sample `<select>`, and `overflow-x-clip` outer wrapper to eliminate horizontal overflow on small phones (physical Redmi A3x Chrome re-check on the live URL pending final deploy verification).
+  * `app/api/analyze/route.ts`: Added `software` vs `creative` detection (`CREATIVE_DECISIONS`: formats/sizes, revisions, brand assets/content, deadline, budget, done), filtered false `Missing` items already present in the text, prevented duplicate deadline questions across multi-decision overlaps, and ensured every `unclear` item receives a client question.
+
+* **Samples 9–12 Re-Test (local `next start` production build against `POST /api/analyze`):**
+  * **Sample 9 (Cafe logo & poster):** Fixed — zero `"pages or screens"` or `"required features"` items/questions. Output covered `formats`, `content` (unclear), `revisions`, `deadline`, `budget`, `done`, and asked all 5 corresponding questions. *Honest note:* because `"Instagram and printing"` was marked `confirmed` for `formats`, it did not ask separately for exact print dimensions (A3/A4).
+  * **Sample 10 (Coaching poster & IG post, Hinglish):** Fixed — zero website/app questions; covered `formats`, `revisions`, `budget`, `done`, `deadline`, and `style` with 6 relevant questions. *Honest note:* because `"Coaching classes admission"` was marked `confirmed` for `content`, it asked about brand colors/logos rather than institute name/contact text.
+  * **Sample 11 (Product launch video edit):** Fixed — zero website/app questions; covered `formats`/aspect ratios, `revisions`, `content`, `style`, `deadline`, `budget`, `done` with 6 relevant questions.
+  * **Sample 12 (Instagram Reels editing, Hinglish):** Fixed — zero website/app questions; covered video formats/resolutions, start date, `budget`, `style` references, `revisions`, `done` with 6 relevant questions.
+
+* **Other Fixed-Bug Spot Checks (local `next start` before final single-line deadline safety pass):**
+  * **Sample 3 (Hinglish candle website):** No longer marks `"candle website"` as `Missing`. *Honest limitation:* when Gemini paraphrases a Hinglish phrase instead of quoting verbatim, strict quote verification drops the paraphrase rather than inventing evidence, so `"candle website"` may be omitted from `Confirmed` on some runs.
+  * **Sample 4 (Photography portfolio):** Deadline question is now asked once (duplicate deadline fixed).
+  * **Sample 14 (College club portal):** `"share notices and event photos"` is `Confirmed` and no longer marked `Missing`.

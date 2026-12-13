@@ -504,6 +504,20 @@ export async function POST(req: Request) {
     }
   }
   questions.splice(0, questions.length, ...uniqueQuestions);
+
+  // Guarantee every unconfirmed key decision still has at least one question after de-duplication
+  keyDecisions.forEach((k, n) => {
+    const existingItem = items.find((i) => decisionCategory(i.category) === k.category);
+    if (existingItem?.label === "confirmed") return;
+    if (!questions.some((q) => questionDecisions(q, items).includes(k.category))) {
+      questions.push({
+        question: k.question,
+        priority: k.priority,
+        relatesTo: existingItem?.id ?? `k${n + 1}`,
+      });
+    }
+  });
+
   questions.sort((a, b) => order[a.priority] - order[b.priority]);
 
   // 4) Vague words: only terms really present in the request, plus rule-based ones
