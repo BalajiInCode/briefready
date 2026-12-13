@@ -96,7 +96,7 @@ export default function Home() {
   const helpId = useId();
   const errorId = useId();
 
-  const [requestText, setRequestText] = useState(sampleRequest);
+  const [requestText, setRequestText] = useState(SAMPLE_REQUESTS[0].text);
   const [analyzedText, setAnalyzedText] = useState("");
   const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_REQUESTS[0].id);
 

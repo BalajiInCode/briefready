@@ -1,6 +1,6 @@
 # BriefReady — Task 2: Answer Keys for 15 Sample Client Requests
 
-This answer key corresponds directly to the 15 sample client requests in `task1-sample-requests.md`. Every **Confirmed** item is strictly grounded in an explicit statement from the request without guessing assumptions.
+This answer key corresponds directly to the 15 sample client requests in `sample_client_requests.md`. Every **Confirmed** item is strictly grounded in an explicit statement from the request without guessing assumptions.
 
 ---
 
@@ -83,9 +83,9 @@ Questions to ask the client:
 
 SAMPLE 8
 Request: "Need an app like Uber for local auto booking in my city. Keep it user-friendly."
-Confirmed: Mobile app for local auto-rickshaw booking in the client's city.
+Confirmed: An app for local auto booking in the client's city.
 Unclear: "like Uber" (encompasses many complex features—live GPS tracking, fare calculation, driver app, SOS, wallet—without specifying MVP scope); "user-friendly" (subjective UX requirement).
-Missing: Platform (Android/iOS), separate driver app vs. single app, payment method (cash vs. online), content/branding owner, deadline, budget, definition of done.
+Missing: Whether it is a mobile app and on which platform (Android/iOS), separate driver app vs. single app, payment method (cash vs. online), content/branding owner, deadline, budget, definition of done.
 Questions to ask the client:
 1. For the first version, do you need two separate apps (one for passengers and one for auto drivers) plus an admin dashboard?
 2. Should fares be calculated automatically via GPS distance, or fixed/negotiated directly between rider and driver?

@@ -1,86 +1,84 @@
-import { sampleRequest } from "@/mock/sample";
-
 export interface SamplePrompt {
   id: string;
   title: string;
   text: string;
 }
 
-// 15 realistic client requests covering vague, partial, and clear inputs
+// 15 sample client requests matching sample_client_requests.md and answer-keys.md
 export const SAMPLE_REQUESTS: SamplePrompt[] = [
   {
-    id: "candle-shop",
-    title: "1. Candle shop website (vague)",
-    text: sampleRequest,
+    id: "sample-1",
+    title: "1. Clothing website (Fairly Clear)",
+    text: "Hi, I need a website for my small clothing business. It should have Home, About, Products, and Contact pages. I have product photos and descriptions ready. Please add a WhatsApp button so customers can contact me. I want it completed within 3 weeks, and my budget is around Rs 10,000.",
   },
   {
-    id: "dental-redesign",
-    title: "2. Dental clinic redesign",
-    text: "Hi, can you make our dental clinic website look more modern and clean? Patients should be able to see our services and book a visit easily.",
+    id: "sample-2",
+    title: "2. Dental clinic website (Vague)",
+    text: "We run a local dental clinic and want a website where patients can see our treatments and book appointments. Need it soon. We don't have any text written yet, only a few clinic photos.",
   },
   {
-    id: "college-fest",
-    title: "3. College fest registration",
-    text: "We need a simple site for our college tech fest next month. Students should register for events and see the schedule. Keep it attractive and fast.",
+    id: "sample-3",
+    title: "3. Candle e-commerce (Hinglish)",
+    text: "Bhai ek simple e-commerce website chahiye mere handmade candles ke liye. Payment UPI aur card se hona chahiye. Delivery tracking bhi ho toh accha hai, jaldi bana do.",
   },
   {
-    id: "local-bakery",
-    title: "4. Local bakery online orders",
-    text: "I run a home bakery and want a nice website where customers can browse cakes and place orders. Please finish it soon and keep it cheap.",
+    id: "sample-4",
+    title: "4. Photography portfolio (Vague)",
+    text: "I need an online portfolio website for my photography work. I want it to be clean, creative and easy to use. It should work properly on mobile also. I have some pictures but I am not sure how many sections are needed.",
   },
   {
-    id: "startup-landing",
-    title: "5. Startup landing page ASAP",
-    text: "Need a professional landing page for my AI study app ASAP. Want a waitlist form, pricing section, and testimonials. Let me know when you can start.",
+    id: "sample-5",
+    title: "5. Business website ASAP (Very Vague)",
+    text: "Make a modern website for my business ASAP.",
   },
   {
-    id: "gym-booking",
-    title: "6. Gym & trainer booking",
-    text: "Build a user-friendly website for my fitness studio. People should view membership plans, check class timings, and book a trial session.",
+    id: "sample-6",
+    title: "6. Food delivery Android app (Fairly Clear)",
+    text: "Hi, I want a simple food delivery mobile app for Android. Users should be able to browse restaurants, view menus, add food to a cart, and place orders. I need a basic admin panel to manage orders. My budget is Rs 50,000, and I want the first version ready in 2 months.",
   },
   {
-    id: "photo-portfolio",
-    title: "7. Photographer portfolio",
-    text: "I am a wedding photographer and want a good portfolio website with a gallery, about section, and contact form. Not sure about the exact pages yet.",
+    id: "sample-7",
+    title: "7. Gym mobile app (Hinglish)",
+    text: "Mere gym ke liye ek mobile app banana hai jisme members apna attendance aur workout plan dekh sakein. Trainer bhi updates daal sake. Budget flexible hai par kaam fast chahiye.",
   },
   {
-    id: "coaching-portal",
-    title: "8. Coaching institute portal",
-    text: "We need a website for our coaching centre with Home, Courses, Results, and Contact pages. Students should download PDF notes after login.",
+    id: "sample-8",
+    title: "8. Auto booking app (Very Vague)",
+    text: "Need an app like Uber for local auto booking in my city. Keep it user-friendly.",
   },
   {
-    id: "restaurant-menu",
-    title: "9. Restaurant menu & tables",
-    text: "Looking for a clean website for our family restaurant. Need digital menu, table reservation, and Google Maps location. Want it live before Diwali.",
+    id: "sample-9",
+    title: "9. Cafe logo & poster (Vague)",
+    text: "Hello, we are starting a new cafe and need a logo and promotional poster. The design should be stylish and eye-catching. We want to use them for Instagram and printing.",
   },
   {
-    id: "saas-dashboard",
-    title: "10. SaaS inventory MVP",
-    text: "Can you build a simple web app for my shop to track stock, add products, and see daily sales? Needs login for 2 staff members. Budget is tight.",
+    id: "sample-10",
+    title: "10. Coaching poster & post (Hinglish)",
+    text: "Ek attractive poster aur Instagram post design chahiye coaching classes ke admission ke liye. Jaldi chahiye.",
   },
   {
-    id: "ngo-donations",
-    title: "11. NGO volunteer & donations",
-    text: "Our student NGO wants a better website so people can read about our drives, sign up as volunteers, and donate online.",
+    id: "sample-11",
+    title: "11. Product launch video edit (Vague)",
+    text: "Hi, I have recorded some videos from our recent product launch. I need them edited into a promotional video for social media. Make it engaging and professional. I would like to post it next week.",
   },
   {
-    id: "real-estate",
-    title: "12. Real estate listings",
-    text: "Need a property listing website with search and filters by city and price. I have some photos on Drive. Let's launch within 3 weeks.",
+    id: "sample-12",
+    title: "12. Instagram Reels editing (Hinglish)",
+    text: "Need reels editing for my Instagram page. Daily content dalna hai, thoda trendy style chahiye.",
   },
   {
-    id: "pet-grooming",
-    title: "13. Pet grooming booking",
-    text: "Want a cute, modern website for my pet grooming salon. Customers should pick a service and book a weekend slot.",
+    id: "sample-13",
+    title: "13. College tech fest site (Fairly Clear)",
+    text: "Our college is organizing a technical fest, and we need a website for event registration. Students should be able to view event details, register using their name, email, and college, and receive a confirmation message. We need an admin dashboard to view registrations. The website should be ready before the fest next month.",
   },
   {
-    id: "repair-tracker",
-    title: "14. Mobile repair tracker",
-    text: "Build a fast website for my phone repair shop where customers can request a pickup and check repair status using their phone number.",
+    id: "sample-14",
+    title: "14. College club portal (Vague)",
+    text: "We want a simple portal for our college club to share notices and event photos. Should be easy for coordinators to update.",
   },
   {
-    id: "clear-brief",
-    title: "15. Detailed clear request (edge case)",
-    text: "Build a 4-page website (Home, Services, Pricing, Contact) for my accounting firm with a contact form and downloadable fee PDF. I will provide all text, logo, and team photos by Friday. Deadline is 25 December 2026. Budget is $600. Work is done when all 4 pages work on mobile and desktop and the contact form sends emails to my inbox.",
+    id: "sample-15",
+    title: "15. College fest form (Hinglish)",
+    text: "College fest ke liye ek website aur registration form chahiye. Students ko smooth experience milna chahiye.",
   },
 ];
