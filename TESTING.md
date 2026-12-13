@@ -128,8 +128,13 @@ Sample 15 (Hinglish)
 ## 4. Re-Test After Bug Fixes (13/12/2026)
 
 * **Fixes deployed:**
-  * `app/page.tsx`: Added `min-w-0`, `break-words`, `overflow-x-auto` on the tab bar, full-width mobile sample `<select>`, and `overflow-x-clip` outer wrapper to eliminate horizontal overflow on small phones (physical Redmi A3x Chrome re-check on the live URL pending final deploy verification).
+  * `app/page.tsx`: Added `min-w-0`, `break-words`, `overflow-x-auto` on the tab bar, full-width mobile sample `<select>`, and `overflow-x-clip` outer wrapper to eliminate horizontal overflow on small phones.
   * `app/api/analyze/route.ts`: Added `software` vs `creative` detection (`CREATIVE_DECISIONS`: formats/sizes, revisions, brand assets/content, deadline, budget, done), filtered false `Missing` items already present in the text, prevented duplicate deadline questions across multi-decision overlaps, and ensured every `unclear` item receives a client question.
+
+* **Live Mobile Re-Test (`https://briefready-kohl-ten.vercel.app`, Chrome on phone, Sample 7):**
+  * **Fits mobile screen without horizontal scroll:** Yes — header, sample selector, request textarea, vague-word highlights, Review (7), Brief & Checklist, and Questions (4) all fit cleanly with zero sideways page scroll (verified via phone screenshots).
+  * **Clipboard copy on mobile:** Yes — `Copy Questions for Client` copied the formatted client message directly to the phone clipboard.
+  * **Minor mobile UX note:** Single-line `<input type="text">` fields in Review/Questions truncate long sentences visually inside the input box on narrow screens (still editable and copyable).
 
 * **Samples 9–12 Re-Test (local `next start` production build against `POST /api/analyze`):**
   * **Sample 9 (Cafe logo & poster):** Fixed — zero `"pages or screens"` or `"required features"` items/questions. Output covered `formats`, `content` (unclear), `revisions`, `deadline`, `budget`, `done`, and asked all 5 corresponding questions. *Honest note:* because `"Instagram and printing"` was marked `confirmed` for `formats`, it did not ask separately for exact print dimensions (A3/A4).
