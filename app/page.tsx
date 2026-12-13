@@ -257,16 +257,16 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-950">BriefReady</h1>
-            <p className="text-sm text-slate-600">
+            <p className="break-words text-sm text-slate-600">
               Turn Messy client requests into quote-verified briefs, checklists, and clear questions.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <label htmlFor="sample-select" className="text-xs font-medium text-slate-700">
               Sample request:
             </label>
@@ -274,7 +274,7 @@ export default function Home() {
               id="sample-select"
               value={selectedSampleId}
               onChange={(e) => handleSampleChange(e.target.value)}
-              className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="min-h-[40px] w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto"
             >
               {SAMPLE_REQUESTS.map((sample) => (
                 <option key={sample.id} value={sample.id}>
@@ -296,10 +296,10 @@ export default function Home() {
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left column: Input form + Vague-word highlighted original text */}
-          <section className="flex flex-col gap-5 lg:col-span-5" aria-label="Client request input">
+          <section className="flex min-w-0 flex-col gap-5 lg:col-span-5" aria-label="Client request input">
             <form
               onSubmit={handleAnalyze}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
             >
               <div className="flex flex-col gap-2">
                 <label htmlFor={requestId} className="text-sm font-semibold text-slate-900">
@@ -368,7 +368,7 @@ export default function Home() {
             </form>
 
             {/* Side-by-side original text with vague words highlighted */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
               <h2 className="text-base font-semibold text-slate-950">
                 Original Wording &amp; Vague Terms
               </h2>
@@ -378,7 +378,7 @@ export default function Home() {
                 </p>
               ) : (
                 <>
-                  <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm leading-7 text-slate-900 whitespace-pre-wrap">
+                  <div className="mt-3 break-words rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm leading-7 text-slate-900 whitespace-pre-wrap">
                     {highlightVagueTerms(analyzedText, vagueTerms)}
                   </div>
                   <div className="mt-4">
@@ -392,7 +392,7 @@ export default function Home() {
                         {vagueTerms.map((v) => (
                           <li
                             key={v.term}
-                            className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm"
+                            className="break-words rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm"
                           >
                             <span className="font-semibold text-amber-950">&ldquo;{v.term}&rdquo;</span>
                             <span className="text-slate-700"> — {v.reason}</span>
@@ -407,10 +407,14 @@ export default function Home() {
           </section>
 
           {/* Right column: Review items, Editable Brief & Checklist, Prioritised Questions */}
-          <section className="flex flex-col gap-4 lg:col-span-7" aria-label="Analysis output">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-                <div role="tablist" aria-label="BriefReady output sections" className="flex gap-2">
+          <section className="flex min-w-0 flex-col gap-4 lg:col-span-7" aria-label="Analysis output">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div
+                  role="tablist"
+                  aria-label="BriefReady output sections"
+                  className="flex w-full min-w-0 gap-2 overflow-x-auto sm:w-auto"
+                >
                   {(
                     [
                       { key: "review", label: `Review (${items.length})` },
@@ -427,7 +431,7 @@ export default function Home() {
                         id={`tab-${tab.key}`}
                         aria-selected={selected}
                         onClick={() => setActiveTab(tab.key)}
-                        className={`relative min-h-[40px] px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                        className={`relative min-h-[40px] shrink-0 whitespace-nowrap px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                           selected
                             ? "border-b-2 border-blue-600 text-blue-700"
                             : "text-slate-600 hover:text-slate-900"
@@ -474,7 +478,7 @@ export default function Home() {
                       <span className="rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-rose-900">
                         Missing: {missingCount}
                       </span>
-                      <span className="ml-auto self-center text-slate-500">
+                      <span className="w-full text-slate-500 sm:ml-auto sm:w-auto sm:self-center">
                         Edit text or relabel items below — brief updates automatically.
                       </span>
                     </div>
@@ -522,7 +526,7 @@ export default function Home() {
                               className="mt-2.5 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600"
                             />
 
-                            <p className="mt-2 text-xs text-slate-700">
+                            <p className="mt-2 break-words text-xs text-slate-700">
                               <span className="font-semibold">Quote:</span>{" "}
                               {item.quote ? (
                                 <span className="italic">&ldquo;{item.quote}&rdquo;</span>
@@ -531,7 +535,7 @@ export default function Home() {
                               )}
                             </p>
                             {item.reason && (
-                              <p className="mt-1 text-xs text-slate-600">
+                              <p className="mt-1 break-words text-xs text-slate-600">
                                 <span className="font-semibold">Why:</span> {item.reason}
                               </p>
                             )}
@@ -582,14 +586,14 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5">
+                      <div className="min-w-0 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5">
                         <h3 className="text-sm font-semibold text-emerald-950">
                           Confirmed Scope ({confirmedItems.length})
                         </h3>
                         {confirmedItems.length === 0 ? (
                           <p className="mt-2 text-xs text-slate-600">No confirmed items yet.</p>
                         ) : (
-                          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-800">
+                          <ul className="mt-2 list-disc space-y-1 break-words pl-4 text-sm text-slate-800">
                             {confirmedItems.map((i) => (
                               <li key={i.id}>{i.text}</li>
                             ))}
@@ -597,14 +601,14 @@ export default function Home() {
                         )}
                       </div>
 
-                      <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+                      <div className="min-w-0 rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
                         <h3 className="text-sm font-semibold text-amber-950">
                           To Be Confirmed ({openItems.length})
                         </h3>
                         {openItems.length === 0 ? (
                           <p className="mt-2 text-xs text-slate-600">Everything is confirmed.</p>
                         ) : (
-                          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-800">
+                          <ul className="mt-2 list-disc space-y-1 break-words pl-4 text-sm text-slate-800">
                             {openItems.map((i) => (
                               <li key={i.id}>{i.text} (To be confirmed)</li>
                             ))}
@@ -621,10 +625,10 @@ export default function Home() {
                         {confirmedItems.map((i) => (
                           <li
                             key={`chk-${i.id}`}
-                            className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                            className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                           >
-                            <span>{i.text}</span>
-                            <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900">
+                            <span className="min-w-0 flex-1 break-words">{i.text}</span>
+                            <span className="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900">
                               Confirmed
                             </span>
                           </li>
@@ -632,10 +636,10 @@ export default function Home() {
                         {openItems.map((i) => (
                           <li
                             key={`chk-${i.id}`}
-                            className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                            className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                           >
-                            <span>{i.text}: to be confirmed</span>
-                            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                            <span className="min-w-0 flex-1 break-words">{i.text}: to be confirmed</span>
+                            <span className="shrink-0 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
                               To confirm
                             </span>
                           </li>
@@ -681,7 +685,7 @@ export default function Home() {
                               }
                               className="mt-1 h-4 w-4 accent-blue-600"
                             />
-                            <div className="flex-1 space-y-1.5">
+                            <div className="min-w-0 flex-1 space-y-1.5">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span
                                   className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.classes}`}
