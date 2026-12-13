@@ -1,1 +1,115 @@
+BriefReady — Testing Report
 
+• Tested by: Mohammad Shifan
+• Date: 13/12/2026
+• Live app tested: https://briefready-kohl-ten.vercel.app
+• Devices & browsers: Laptop & Mobile (Chrome)
+
+1. Sample Test Results (15 Requests)
+
+Sample 1
+
+* Matches answer key: Almost
+* What worked: It got all 5 right facts (clothing website, 4 pages, photos/text ready, WhatsApp button, and 3 weeks), saw that "around Rs 10,000" is not exact, and asked if Rs 10,000 is the max budget.
+* What was missing or wrong: It forgot to ask if they already own a domain and hosting, how many products they have, and if customers need online payments or only WhatsApp orders.
+
+Sample 2
+
+* Matches answer key: Almost
+* What worked: It found the right facts, saw that "soon" is not a real date, and noticed that budget and pages were missing.
+* What was missing or wrong: It forgot to ask what kind of booking they want, forgot to ask who will write the text, and asked 2 different questions.
+
+Sample 3 
+
+* Matches answer key: Almost
+* What worked: It got the payment types right, saw that "simple" and "jaldi" are not clear, and noticed that budget and pages were missing.
+* What was missing or wrong: It made a mistake by saying the candle website was missing when it was right there, and it forgot to ask about the budget and how many candles they sell.
+
+Sample 4
+
+* Matches answer key: Almost
+* What worked: It got all the right facts (portfolio, mobile-friendly, has some pictures), saw that "clean", "creative", and "some pictures" are not clear, and noticed that deadline, budget, and done rules were missing.
+* What was missing or wrong: It missed asking who will write the text, and it asked the deadline question twice instead of asking for example websites and how many photos they have.
+
+Sample 5
+
+* Matches answer key: Almost
+* What worked: It saw that "modern" and "ASAP" are not clear, caught all the missing things (pages, content, features, budget, and done rules), and asked great questions about pages, dates, content, and features.
+* What was missing or wrong: It missed confirming that they want a business website, and it forgot to ask what kind of business they have and what their budget is.
+
+Sample 6
+
+* Matches answer key: Almost
+* What worked: It got all 5 right facts (Android food app, user features, admin panel, Rs 50,000, 2 months), saw that "simple" and "basic admin panel" are not clear, and asked who will give the menu data and put the app on the Play Store.
+* What was missing or wrong: It forgot to ask about delivery riders, and even though it saw that payment type was unclear, it forgot to ask if people pay online or with cash, or what buttons the admin panel needs.
+
+Sample 7 (Hinglish)
+
+* Matches answer key: Almost
+* What worked: It got all 3 right facts (gym mobile app, member attendance and workout plans, trainer updates), saw that "flexible" budget and "fast" work are not clear, and asked good questions about the deadline and max budget.
+* What was missing or wrong: It forgot to ask if the app is for Android, iPhone, or both, how members log in, and how attendance is tracked (manual or QR scan).
+
+Sample 8
+
+* Matches answer key: Almost
+* What worked: It got the right fact (local auto booking app), saw that "user-friendly" and "like Uber" are not clear, and asked good questions about the launch date and budget.
+* What was missing or wrong: It forgot to ask if they need a separate app for drivers, how ride prices are calculated, if it is for Android or iPhone, and if riders pay with cash or online.
+
+Sample 9
+
+* Matches answer key: Almost
+* What worked: It got the right facts (logo, poster, Instagram, and printing), saw that "stylish" and "eye-catching" are not clear, and asked good questions about budget, deadline, and colors/examples.
+* What was missing or wrong: It asked website questions about "pages/screens" and "features" by mistake, and forgot to ask for the cafe's name/text, poster size, and file types needed.
+
+Sample 10 (Hinglish)
+
+* Matches answer key: Almost
+* What worked: It got the right facts (poster, Instagram post, coaching admission), saw that "attractive" and "jaldi" are not clear, and asked good questions about the deadline and colors/logos.
+* What was missing or wrong: It asked website questions about "pages/screens" and "features" by mistake, and forgot to ask for the coaching name, course details, poster size, and budget.
+
+Sample 11
+
+* Matches answer key: Almost
+* What worked: It got the right facts (edit launch videos for social media), saw that "engaging", "professional", and "next week" are not clear, and asked good questions about which social media sites and exact day they need it.
+* What was missing or wrong: It asked website questions about "pages/screens" and "features" by mistake, and forgot to ask how long the video should be, if they have a logo/music, and what their budget is.
+
+Sample 12 (Hinglish)
+
+* Matches answer key: Almost
+* What worked: It got the right facts (Instagram Reels editing and daily posting), saw that "trendy style" is not clear, and asked good questions about budget, start date, and example styles.
+* What was missing or wrong: It asked website questions about "pages/screens" and "features" by mistake, and forgot to ask if they will send raw videos, how many reels per month, and how long each reel should be.
+
+Sample 13
+
+* Matches answer key: Almost
+* What worked: It got all the right facts (view events, sign up with name/email/college, get confirmation message, and admin dashboard), saw that "next month" is not an exact date, and asked for the real deadline.
+* What was missing or wrong: It forgot to ask if the confirmation message goes by email or WhatsApp, if registrations are free or paid, how many events there are, and what their budget is.
+
+Sample 14
+
+* Matches answer key: Almost
+* What worked: It confirmed sharing notices, saw that "simple portal" and "easy for coordinators to update" are not clear, and asked good questions about pages and the deadline.
+* What was missing or wrong: It made a mistake by saying "share event photos" was missing when it was right there, and it forgot to ask who can see the portal (everyone or only club members), how coordinators update it, and what their budget is.
+
+Sample 15 (Hinglish)
+
+* Matches answer key: Almost
+* What worked: It got the right facts (website for college fest and registration form), saw that "smooth experience" is not clear, and asked good questions about pages and the deadline.
+* What was missing or wrong: It forgot to ask what details students need to fill in the form, if the fest is free or paid, how many students will sign up, and what their budget is.
+
+
+2. Mobile & Edge-Case Check
+
+• Phone model & browser:Redmi A3x , Chrome
+• Fits mobile screen without horizontal scroll:
+• Paste, analyze, edit, and copy buttons work:
+• Empty or short input (< 10 chars) error check:
+• UI or layout issues found:
+
+3. Final Summary
+
+• Matched fully (Yes):
+• Matched partly (Partly):
+• Did not match (No):
+• Bugs spotted (with sample number):
+• Ideas to improve the app:
