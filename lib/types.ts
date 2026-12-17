@@ -21,3 +21,30 @@ export interface AnalysisResult {
   brief: Brief;
   checklist: ChecklistItem[];
 }
+
+export interface ChangeEntry {
+  itemId: string;
+  text: string;
+  from: "confirmed" | "unclear" | "missing" | "new";
+  to: "confirmed" | "unclear" | "missing";
+  replyQuote: string;
+  note: string;
+}
+export interface UpdateResult {
+  result: AnalysisResult;
+  changes: ChangeEntry[];
+}
+
+export type Severity = "high" | "medium" | "low";
+export interface RiskFinding {
+  id: string;
+  kind: "conflict" | "implied";
+  severity: Severity;
+  title: string;
+  quote: string;
+  reason: string;
+  question: string;
+}
+export interface RiskResult {
+  findings: RiskFinding[];
+}
