@@ -48,6 +48,145 @@ The frontend ([app/page.tsx](app/page.tsx)) sends the client request to a single
 
 ---
 
+## Updating a Brief from a Client Reply (`POST /api/update`)
+
+`POST /api/update` ([app/api/update/route.ts](app/api/update/route.ts)) takes the original client request, the current reviewed `items`, and a follow-up `reply` from the client. It verifies every claimed update quote word-for-word against the `reply` (discarding any unverified quote), marks contradictory replies as `unclear`, recomputes open questions, vague terms, the brief, and the checklist, and returns the updated `AnalysisResult` plus a `changes` log.
+
+### Example Request
+
+```json
+{
+  "request": "Make a modern website for my bakery ASAP with online ordering.",
+  "items": [
+    {
+      "id": "i1",
+      "category": "deliverable",
+      "label": "confirmed",
+      "text": "Bakery website with online ordering",
+      "quote": "website for my bakery",
+      "reason": "Core deliverable is clearly stated."
+    },
+    {
+      "id": "k3",
+      "category": "deadline",
+      "label": "missing",
+      "text": "Deadline",
+      "quote": "",
+      "reason": "Not mentioned in the request."
+    },
+    {
+      "id": "k5",
+      "category": "budget",
+      "label": "missing",
+      "text": "Project budget",
+      "quote": "",
+      "reason": "Not mentioned in the request."
+    }
+  ],
+  "reply": "We need it live by 25 May, budget is around Rs 25,000, and please add WhatsApp order alerts."
+}
+```
+
+### Example Response
+
+```json
+{
+  "result": {
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverable",
+        "label": "confirmed",
+        "text": "Bakery website with online ordering",
+        "quote": "website for my bakery",
+        "reason": "Core deliverable is clearly stated."
+      },
+      {
+        "id": "k3",
+        "category": "deadline",
+        "label": "confirmed",
+        "text": "Launch deadline: 25 May",
+        "quote": "live by 25 May",
+        "reason": "Exact deadline confirmed in the client reply."
+      },
+      {
+        "id": "k5",
+        "category": "budget",
+        "label": "confirmed",
+        "text": "Budget around Rs 25,000",
+        "quote": "budget is around Rs 25,000",
+        "reason": "Budget range provided in the client reply."
+      },
+      {
+        "id": "u1",
+        "category": "feature",
+        "label": "confirmed",
+        "text": "WhatsApp order alerts",
+        "quote": "add WhatsApp order alerts",
+        "reason": "New requirement confirmed in the client reply."
+      }
+    ],
+    "vagueTerms": [],
+    "questions": [
+      {
+        "question": "How many pages or screens do you need, and which ones?",
+        "priority": "blocking",
+        "relatesTo": "k1"
+      }
+    ],
+    "brief": {
+      "summary": "Build a bakery website with online ordering and WhatsApp order alerts by 25 May within an estimated budget of Rs 25,000.",
+      "confirmed": [
+        "Bakery website with online ordering",
+        "Launch deadline: 25 May",
+        "Budget around Rs 25,000",
+        "WhatsApp order alerts"
+      ],
+      "toBeConfirmed": [
+        "Pages or screens needed",
+        "Who provides text, images and logo",
+        "Definition of done"
+      ]
+    },
+    "checklist": [
+      { "text": "Bakery website with online ordering", "status": "confirmed" },
+      { "text": "Launch deadline: 25 May", "status": "confirmed" },
+      { "text": "Budget around Rs 25,000", "status": "confirmed" },
+      { "text": "WhatsApp order alerts", "status": "confirmed" },
+      { "text": "Pages or screens needed: to be confirmed", "status": "to_confirm" }
+    ]
+  },
+  "changes": [
+    {
+      "itemId": "k3",
+      "text": "Launch deadline: 25 May",
+      "from": "missing",
+      "to": "confirmed",
+      "replyQuote": "live by 25 May",
+      "note": "Client confirmed the exact launch date."
+    },
+    {
+      "itemId": "k5",
+      "text": "Budget around Rs 25,000",
+      "from": "missing",
+      "to": "confirmed",
+      "replyQuote": "budget is around Rs 25,000",
+      "note": "Client provided the project budget."
+    },
+    {
+      "itemId": "u1",
+      "text": "WhatsApp order alerts",
+      "from": "new",
+      "to": "confirmed",
+      "replyQuote": "add WhatsApp order alerts",
+      "note": "New feature requested in the reply."
+    }
+  ]
+}
+```
+
+---
+
 ## Sample Dataset & QA Answer Keys
 
 The repo includes 15 synthetic client requests (covering websites, mobile apps, logo/poster design, video editing, and college/fest projects, including Hinglish requests) synced across:
@@ -114,6 +253,33 @@ The repo includes 15 synthetic client requests (covering websites, mobile apps, 
 3. Under **Environment Variables**, add `GEMINI_API_KEY` and `GEMINI_MODEL` (e.g. `gemini-3.5-flash-lite`).
 4. Click **Deploy**.
 5. Verify the live URL (`https://briefready-kohl-ten.vercel.app`) in an **Incognito** window.
+
+---
+
+## Testing
+
+Two PowerShell regression scripts live in `scripts/`:
+
+- [scripts/test_update.ps1](scripts/test_update.ps1) — runs 8 end-to-end checks against `POST /api/update` (partial reply, Hinglish reply with new feature addition, off-topic chatter ignored, empty reply 400, prompt injection resistance, double submit, invalid request bodies, and mixed requirement + off-topic reply).
+- [scripts/test_15_samples.ps1](scripts/test_15_samples.ps1) — runs all 15 sample client requests against `POST /api/analyze` and verifies quote grounding, vague-term rules, creative/software category separation, and key-decision fallbacks.
+
+### How to run the tests
+
+1. Start the local server with `.env.local` configured (`npm run dev`).
+2. Run the `/api/update` test suite:
+   ```powershell
+   pwsh -NoProfile -File scripts/test_update.ps1
+   ```
+3. Run the 15-sample regression check (split into two batches or wait 60s between runs to stay within the 20 req/min per-IP rate limit):
+   ```powershell
+   pwsh -NoProfile -File scripts/test_15_samples.ps1 -StartIdx 1 -EndIdx 7
+   pwsh -NoProfile -File scripts/test_15_samples.ps1 -StartIdx 8 -EndIdx 15
+   ```
+4. Verify lint and production build:
+   ```powershell
+   npm run lint
+   npm run build
+   ```
 
 ---
 
