@@ -329,12 +329,25 @@ const isChannelOnlyItem = (item: ReviewItem): boolean =>
   !hasExplicitSizeOrFormat(`${item.text} ${item.quote}`) &&
   !/\b(?:logo|poster|flyer|banner|brochure|video|reel|thumbnail|website|app)\b/i.test(item.text);
 
+const hasAnyVagueWord = (quote: string): boolean =>
+  Object.keys(VAGUE_WORDS).some((term) => quoteContainsTerm(quote, term));
+
+const extractCleanChannelQuote = (quote: string, sourceText: string): string => {
+  if (!hasAnyVagueWord(quote) && verifyQuote(quote, sourceText)) return quote;
+  const match = quote.match(
+    /\b(?:instagram(?:\s+(?:post|posts|reels?|stories|story|page|and\s+print(?:ing)?))?|print(?:ing|ed)?|social\s*media|youtube|facebook)\b/i,
+  );
+  if (match && verifyQuote(match[0], sourceText)) return match[0];
+  return "";
+};
+
 const extractChannelSentence = (sourceText: string): string => {
   const sentences = sourceText
     .split(/(?<=[.!?])\s+|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
-  return sentences.find((s) => CHANNEL_MENTION_PATTERN.test(s) && verifyQuote(s, sourceText)) ?? "";
+  const found = sentences.find((s) => CHANNEL_MENTION_PATTERN.test(s) && verifyQuote(s, sourceText)) ?? "";
+  return found ? extractCleanChannelQuote(found, sourceText) : "";
 };
 
 export const finalizeItemsAndQuestions = (opts: {
@@ -378,17 +391,20 @@ export const finalizeItemsAndQuestions = (opts: {
           : "Exact sizes, aspect ratios, or file formats were not specified.";
 
         if (originalQuote && mentionsChannel && !keptChannelItem) {
-          const channelItem: ReviewItem = {
-            id: nextUniqueId(items, `${item.id}_channel`),
-            category: "other",
-            label: "confirmed",
-            text: buildChannelUsageText(`${originalQuote} ${sourceText}`),
-            quote: originalQuote,
-            reason: "Intended usage channels are stated.",
-          };
-          items.splice(idx + 1, 0, channelItem);
-          keptChannelItem = channelItem;
-          idx += 1;
+          const cleanQuote = extractCleanChannelQuote(originalQuote, sourceText);
+          if (cleanQuote) {
+            const channelItem: ReviewItem = {
+              id: nextUniqueId(items, `${item.id}_channel`),
+              category: "other",
+              label: "confirmed",
+              text: buildChannelUsageText(`${cleanQuote} ${sourceText}`),
+              quote: cleanQuote,
+              reason: "Intended usage channels are stated.",
+            };
+            items.splice(idx + 1, 0, channelItem);
+            keptChannelItem = channelItem;
+            idx += 1;
+          }
         }
       }
 

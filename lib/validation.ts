@@ -1,3 +1,8 @@
+import type { Label, ReviewItem } from "@/lib/types";
+
+const MAX_ITEMS = 40;
+const VALID_LABELS: ReadonlySet<Label> = new Set(["confirmed", "unclear", "missing"]);
+
 // Strip ASCII control characters while preserving tabs and newlines
 export const stripControlChars = (value: string): string =>
   value
@@ -63,4 +68,92 @@ export const validateTextInput = (
     return { ok: false, response: Response.json({ error: opts.noWordsError }, { status: 400 }) };
   }
   return { ok: true, value: cleaned };
+};
+
+export const validateItemsArray = (
+  rawItems: unknown,
+): { ok: true; items: ReviewItem[] } | { ok: false; response: Response } => {
+  if (!Array.isArray(rawItems)) {
+    return {
+      ok: false,
+      response: Response.json({ error: "Field 'items' must be an array." }, { status: 400 }),
+    };
+  }
+  if (rawItems.length > MAX_ITEMS) {
+    return {
+      ok: false,
+      response: Response.json({ error: `Too many items (max ${MAX_ITEMS}).` }, { status: 400 }),
+    };
+  }
+
+  const items: ReviewItem[] = [];
+  const seenIds = new Set<string>();
+
+  for (let idx = 0; idx < rawItems.length; idx += 1) {
+    const entry = rawItems[idx];
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+      return {
+        ok: false,
+        response: Response.json({ error: `Item at index ${idx} is invalid.` }, { status: 400 }),
+      };
+    }
+
+    const candidate = entry as Record<string, unknown>;
+    if (
+      typeof candidate.id !== "string" ||
+      typeof candidate.category !== "string" ||
+      typeof candidate.label !== "string" ||
+      typeof candidate.text !== "string" ||
+      typeof candidate.quote !== "string" ||
+      typeof candidate.reason !== "string"
+    ) {
+      return {
+        ok: false,
+        response: Response.json(
+          { error: `Item at index ${idx} is missing required string fields.` },
+          { status: 400 },
+        ),
+      };
+    }
+
+    const id = stripControlChars(candidate.id);
+    const category = stripControlChars(candidate.category);
+    const text = stripControlChars(candidate.text);
+    const quote = stripControlChars(candidate.quote);
+    const reason = stripControlChars(candidate.reason);
+    const label = candidate.label as Label;
+
+    if (!id || id.length > 100 || !category || category.length > 100 || !text || text.length > 500) {
+      return {
+        ok: false,
+        response: Response.json({ error: `Item at index ${idx} has invalid field values.` }, { status: 400 }),
+      };
+    }
+    if (!VALID_LABELS.has(label)) {
+      return {
+        ok: false,
+        response: Response.json(
+          { error: `Item "${id}" has invalid label "${String(candidate.label)}".` },
+          { status: 400 },
+        ),
+      };
+    }
+    if (quote.length > 1000 || reason.length > 1000) {
+      return {
+        ok: false,
+        response: Response.json({ error: `Item "${id}" exceeds maximum field length.` }, { status: 400 }),
+      };
+    }
+    if (seenIds.has(id)) {
+      return {
+        ok: false,
+        response: Response.json({ error: `Duplicate item id "${id}".` }, { status: 400 }),
+      };
+    }
+    seenIds.add(id);
+
+    items.push({ id, category, label, text, quote, reason });
+  }
+
+  return { ok: true, items };
 };
