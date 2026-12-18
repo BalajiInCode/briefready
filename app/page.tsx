@@ -8,10 +8,12 @@ import FoldSend from "@/components/react-bits/FoldSend";
 import LatticeLoader from "@/components/react-bits/LatticeLoader";
 import GooeyNav from "@/components/react-bits/GooeyNav";
 import SpringCheck from "@/components/react-bits/SpringCheck";
+import { encodeClientLinkPayload } from "@/components/client-link";
 
 const MIN_CHARS = 10;
 const MIN_REPLY_CHARS = 5;
 const MAX_CHARS = 4000;
+const LONG_LINK_WARN_CHARS = 6000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const SESSION_STORAGE_KEY = "briefready:session:v1";
 
@@ -248,6 +250,8 @@ export default function Home() {
   const [updateError, setUpdateError] = useState("");
   const [updateCanRetry, setUpdateCanRetry] = useState(false);
   const [changes, setChanges] = useState<ChangeEntry[] | null>(null);
+  const [clientLink, setClientLink] = useState("");
+  const [clientLinkNotice, setClientLinkNotice] = useState("");
 
   const isSubmittingRef = useRef(false);
   const isUpdatingRef = useRef(false);
@@ -405,6 +409,8 @@ export default function Home() {
     setIsMockPreview(mockFlag);
     setHasResult(true);
     setActiveTab("review");
+    setClientLink("");
+    setClientLinkNotice("");
     if (clearChanges) setChanges(null);
     pushNavHistory(true, "review");
   };
@@ -466,6 +472,8 @@ export default function Home() {
     setUpdateError("");
     setUpdateCanRetry(false);
     setChanges(null);
+    setClientLink("");
+    setClientLinkNotice("");
     setFoldKey((k) => k + 1);
     try {
       window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
@@ -706,6 +714,74 @@ export default function Home() {
     ].join("\n");
   };
 
+  const buildMarkdownExport = () => {
+    const confirmedLines = confirmedItems.length
+      ? confirmedItems.map((i) => `- ${i.text}`)
+      : ["- None confirmed yet"];
+    const openLines = openItems.length
+      ? openItems.map((i) => `- ${i.text} (To be confirmed)`)
+      : ["- None"];
+    const checklistLines = [
+      ...confirmedItems.map((i) => `- [x] ${i.text}`),
+      ...openItems.map((i) => `- [ ] ${i.text}: to be confirmed`),
+    ];
+    const selectedQuestions = questions.filter((q) => q.included && q.question.trim());
+    const questionLines = selectedQuestions.length
+      ? selectedQuestions.map(
+          (q, idx) => `${idx + 1}. **[${PRIORITY_BADGE[q.priority].text}]** ${q.question.trim()}`,
+        )
+      : ["No open questions selected."];
+
+    return [
+      "# Project Brief",
+      "",
+      "## Summary",
+      summary || "Summary not available.",
+      "",
+      "## Confirmed Scope",
+      ...confirmedLines,
+      "",
+      "## To Be Confirmed",
+      ...openLines,
+      "",
+      "## Deliverables Checklist",
+      ...(checklistLines.length ? checklistLines : ["- No items yet."]),
+      "",
+      "## Client Questions",
+      ...questionLines,
+      "",
+    ].join("\n");
+  };
+
+  const handleDownloadMarkdown = () => {
+    const md = buildMarkdownExport();
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "briefready-brief.md";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCreateClientLink = () => {
+    if (isAnyBusy) return;
+    const selected = questions
+      .filter((q) => q.included && q.question.trim())
+      .map((q) => ({ id: q.id, question: q.question.trim(), priority: q.priority }));
+    if (selected.length === 0) {
+      setClientLink("");
+      setClientLinkNotice("Select at least one question in the Questions tab to create a link.");
+      return;
+    }
+    const encoded = encodeClientLinkPayload({ v: 1, questions: selected });
+    const url = `${window.location.origin}/client#${encoded}`;
+    setClientLink(url);
+    setClientLinkNotice("");
+  };
+
   const reviewGroups: { label: Label; items: ReviewItem[] }[] = [
     { label: "confirmed", items: confirmedItems },
     { label: "unclear", items: unclearItems },
@@ -713,8 +789,8 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f6f4ef] text-stone-900">
-      <header className="border-b border-stone-200/80 bg-white">
+    <div className="min-h-screen overflow-x-clip bg-[#f6f4ef] text-stone-900 print:bg-white">
+      <header className="border-b border-stone-200/80 bg-white print:hidden">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
           <div className="flex items-center gap-2.5">
             <span
@@ -758,7 +834,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:hidden">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left column: Client request input card */}
           <section className="min-w-0 lg:col-span-5" aria-label="Client request input">
@@ -1203,7 +1279,7 @@ export default function Home() {
                     <span>Highlighted words are vague and need a definition.</span>
                   </div>
 
-                  {vagueTerms.length > 0 && (
+                    {vagueTerms.length > 0 && (
                     <ul className="mt-3 flex flex-wrap gap-2">
                       {vagueTerms.map((v) => (
                         <li
@@ -1215,6 +1291,75 @@ export default function Home() {
                         </li>
                       ))}
                     </ul>
+                  )}
+                </div>
+
+                {/* Export & client link actions */}
+                <div className="min-w-0 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500">
+                      Export &amp; share
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleDownloadMarkdown}
+                        className="min-h-[36px] rounded-xl border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-800 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                      >
+                        Download Markdown
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="min-h-[36px] rounded-xl border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-800 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                      >
+                        Print / Save as PDF
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isAnyBusy}
+                        onClick={handleCreateClientLink}
+                        className="min-h-[36px] rounded-xl bg-stone-950 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                      >
+                        Create client link
+                      </button>
+                    </div>
+                  </div>
+
+                  {clientLinkNotice && (
+                    <p className="mt-2.5 text-xs font-medium text-amber-800">{clientLinkNotice}</p>
+                  )}
+
+                  {clientLink && (
+                    <div className="mt-3 space-y-2 rounded-xl border border-stone-200 bg-stone-50/70 p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label htmlFor="generated-client-link" className="sr-only">
+                          Shareable client question link
+                        </label>
+                        <input
+                          id="generated-client-link"
+                          type="text"
+                          readOnly
+                          value={clientLink}
+                          onFocus={(e) => e.currentTarget.select()}
+                          className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-mono text-xs text-stone-800 focus-visible:outline-2 focus-visible:outline-stone-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void copyText("Client link", clientLink)}
+                          className="min-h-[34px] shrink-0 rounded-lg bg-stone-950 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                        >
+                          Copy link
+                        </button>
+                      </div>
+                      {clientLink.length > LONG_LINK_WARN_CHARS && (
+                        <p className="text-xs font-medium text-amber-800">
+                          Warning: This link is {clientLink.length.toLocaleString()} characters long
+                          (over {LONG_LINK_WARN_CHARS.toLocaleString()}). Some chat apps may trim long
+                          URLs — consider unchecking a few questions first.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -1649,6 +1794,78 @@ export default function Home() {
           </section>
         </div>
       </main>
+
+      {hasResult && (
+        <section className="hidden print:block p-2 text-stone-900" aria-label="Printable brief">
+          <div className="border-b border-stone-300 pb-3">
+            <h1 className="font-serif text-2xl font-normal text-stone-950">BriefReady — Project Brief</h1>
+            <p className="mt-1 text-xs text-stone-500">Generated from client request</p>
+          </div>
+
+          <div className="print-avoid-break mt-4">
+            <h2 className="text-xs font-semibold tracking-wider uppercase text-stone-500">Summary</h2>
+            <p className="mt-1 text-sm leading-relaxed text-stone-900">
+              {summary || "Summary not available."}
+            </p>
+          </div>
+
+          <div className="print-avoid-break mt-5 grid grid-cols-2 gap-4">
+            <div>
+              <h2 className="text-xs font-semibold tracking-wider uppercase text-emerald-900">
+                Confirmed scope ({confirmedItems.length})
+              </h2>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-stone-800">
+                {confirmedItems.length ? (
+                  confirmedItems.map((i) => <li key={`pr-c-${i.id}`}>{i.text}</li>)
+                ) : (
+                  <li>None confirmed yet</li>
+                )}
+              </ul>
+            </div>
+            <div>
+              <h2 className="text-xs font-semibold tracking-wider uppercase text-amber-900">
+                To be confirmed ({openItems.length})
+              </h2>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-stone-800">
+                {openItems.length ? (
+                  openItems.map((i) => <li key={`pr-o-${i.id}`}>{i.text} (To be confirmed)</li>)
+                ) : (
+                  <li>None</li>
+                )}
+              </ul>
+            </div>
+          </div>
+
+          <div className="print-avoid-break mt-5">
+            <h2 className="text-xs font-semibold tracking-wider uppercase text-stone-500">
+              Deliverables checklist
+            </h2>
+            <ul className="mt-1.5 space-y-1 text-sm text-stone-800">
+              {confirmedItems.map((i) => (
+                <li key={`pr-chk-c-${i.id}`}>[Confirmed] {i.text}</li>
+              ))}
+              {openItems.map((i) => (
+                <li key={`pr-chk-o-${i.id}`}>[To confirm] {i.text}: to be confirmed</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="print-avoid-break mt-5">
+            <h2 className="text-xs font-semibold tracking-wider uppercase text-stone-500">
+              Client questions
+            </h2>
+            <ol className="mt-1.5 list-decimal space-y-1.5 pl-4 text-sm text-stone-800">
+              {questions
+                .filter((q) => q.included && q.question.trim())
+                .map((q) => (
+                  <li key={`pr-q-${q.id}`}>
+                    <strong>[{PRIORITY_BADGE[q.priority].text}]</strong> {q.question.trim()}
+                  </li>
+                ))}
+            </ol>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
