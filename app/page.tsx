@@ -1,7 +1,17 @@
 "use client";
 
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { AnalysisResult, ChangeEntry, Label, Priority, ReviewItem, UpdateResult } from "@/lib/types";
+import type {
+  AnalysisResult,
+  ChangeEntry,
+  Label,
+  Priority,
+  ReviewItem,
+  RiskFinding,
+  RiskResult,
+  Severity,
+  UpdateResult,
+} from "@/lib/types";
 import { sampleRequest, sampleResult } from "@/mock/sample";
 import { SAMPLE_REQUESTS } from "@/mock/samples";
 import FoldSend from "@/components/react-bits/FoldSend";
@@ -17,8 +27,8 @@ const LONG_LINK_WARN_CHARS = 6000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const SESSION_STORAGE_KEY = "briefready:session:v1";
 
-type TabKey = "review" | "brief" | "checklist" | "questions";
-const TAB_KEYS: TabKey[] = ["review", "brief", "checklist", "questions"];
+type TabKey = "review" | "brief" | "checklist" | "questions" | "risks";
+const TAB_KEYS: TabKey[] = ["review", "brief", "checklist", "questions", "risks"];
 
 interface StoredSession {
   requestText: string;
@@ -35,6 +45,7 @@ interface StoredSession {
   elapsedSeconds?: number;
   replyText: string;
   changes: ChangeEntry[] | null;
+  riskFindings?: RiskFinding[];
 }
 
 function hasRealWords(text: string): boolean {
@@ -127,6 +138,26 @@ const PRIORITY_BADGE: Record<Priority, { text: string; classes: string }> = {
   },
 };
 
+const SEVERITY_BADGE: Record<Severity, { text: string; classes: string }> = {
+  high: {
+    text: "High severity",
+    classes: "border-rose-200 bg-rose-100/90 text-rose-900",
+  },
+  medium: {
+    text: "Medium severity",
+    classes: "border-amber-200 bg-amber-100/90 text-amber-900",
+  },
+  low: {
+    text: "Low severity",
+    classes: "border-stone-300 bg-stone-100 text-stone-800",
+  },
+};
+
+const KIND_LABEL: Record<RiskFinding["kind"], string> = {
+  conflict: "Conflict",
+  implied: "Implied need",
+};
+
 // Safely escape user-derived terms before building a highlight regex
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -203,6 +234,19 @@ function TabIcon({ tab }: { tab: TabKey }) {
       </svg>
     );
   }
+  if (tab === "risks") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5 shrink-0">
+        <path
+          d="M8 2.3 14 13H2L8 2.3Z"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <path d="M8 6.4v3.1M8 11.4v.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    );
+  }
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5 shrink-0">
       <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.3" />
@@ -252,11 +296,16 @@ export default function Home() {
   const [changes, setChanges] = useState<ChangeEntry[] | null>(null);
   const [clientLink, setClientLink] = useState("");
   const [clientLinkNotice, setClientLinkNotice] = useState("");
+  const [riskFindings, setRiskFindings] = useState<RiskFinding[]>([]);
+  const [isRisksLoading, setIsRisksLoading] = useState(false);
+  const [risksError, setRisksError] = useState("");
 
   const isSubmittingRef = useRef(false);
   const isUpdatingRef = useRef(false);
   const isHydratedRef = useRef(false);
   const isPopStateRef = useRef(false);
+  const risksAbortRef = useRef<AbortController | null>(null);
+  const risksRequestSeqRef = useRef(0);
 
   const isAnyBusy = isLoading || isUpdating;
 
@@ -324,6 +373,7 @@ export default function Home() {
             }
             if (typeof parsed.replyText === "string") setReplyText(parsed.replyText);
             if (Array.isArray(parsed.changes)) setChanges(parsed.changes);
+            if (Array.isArray(parsed.riskFindings)) setRiskFindings(parsed.riskFindings);
           }
         }
       } catch {
@@ -376,6 +426,7 @@ export default function Home() {
         elapsedSeconds,
         replyText,
         changes,
+        riskFindings,
       };
       window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
     } catch {
@@ -396,6 +447,7 @@ export default function Home() {
     elapsedSeconds,
     replyText,
     changes,
+    riskFindings,
   ]);
 
   const applyResult = (sourceText: string, data: AnalysisResult, mockFlag = false, clearChanges = true) => {
@@ -435,6 +487,8 @@ export default function Home() {
   };
 
   const handleLoadDemoOutput = () => {
+    risksAbortRef.current?.abort();
+    risksRequestSeqRef.current += 1;
     setRequestText(sampleRequest);
     setSelectedSampleId("");
     setErrorMessage("");
@@ -444,11 +498,16 @@ export default function Home() {
     setHasSubmitted(false);
     setReplyText("");
     setUpdateError("");
+    setRiskFindings([]);
+    setIsRisksLoading(false);
+    setRisksError("");
     applyResult(sampleRequest, sampleResult, true);
   };
 
   const handleClearAll = () => {
     if (isAnyBusy) return;
+    risksAbortRef.current?.abort();
+    risksRequestSeqRef.current += 1;
     setRequestText("");
     setAnalyzedText("");
     setSelectedSampleId("");
@@ -474,11 +533,87 @@ export default function Home() {
     setChanges(null);
     setClientLink("");
     setClientLinkNotice("");
+    setRiskFindings([]);
+    setIsRisksLoading(false);
+    setRisksError("");
     setFoldKey((k) => k + 1);
     try {
       window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
       // Ignore storage access errors
+    }
+  };
+
+  // Non-blocking background scan for contradictions and implied needs
+  const fetchRisks = async (sourceRequest: string, reviewItems: ReviewItem[]) => {
+    const cleanRequest = sourceRequest.trim();
+    if (cleanRequest.length < MIN_CHARS) return;
+
+    risksAbortRef.current?.abort();
+    const controller = new AbortController();
+    risksAbortRef.current = controller;
+    const seq = ++risksRequestSeqRef.current;
+
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+
+    setIsRisksLoading(true);
+    setRisksError("");
+
+    try {
+      const response = await fetch("/api/risks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          request: cleanRequest,
+          items: reviewItems,
+        }),
+        signal: controller.signal,
+      });
+
+      if (seq !== risksRequestSeqRef.current) return;
+
+      const payload = (await response.json().catch(() => null)) as
+        | (RiskResult & { error?: string })
+        | { error?: string }
+        | null;
+
+      if (!response.ok) {
+        setRiskFindings([]);
+        setRisksError(
+          response.status === 404
+            ? "Risk scan is unavailable right now. Please try again later."
+            : toFriendlyErrorMessage(response.status, payload?.error),
+        );
+        return;
+      }
+
+      if (!payload || !("findings" in payload) || !Array.isArray(payload.findings)) {
+        setRiskFindings([]);
+        setRisksError("Received an unexpected risks response. Please try again.");
+        return;
+      }
+
+      setRiskFindings(payload.findings);
+    } catch (err) {
+      if (seq !== risksRequestSeqRef.current) return;
+      if (err instanceof DOMException && err.name === "AbortError" && !timedOut) {
+        return;
+      }
+      setRiskFindings([]);
+      setRisksError(
+        timedOut
+          ? "The risk check timed out after 30 seconds. Please try again."
+          : "Network error while checking risks. Please try again.",
+      );
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (seq === risksRequestSeqRef.current) {
+        setIsRisksLoading(false);
+      }
     }
   };
 
@@ -543,6 +678,9 @@ export default function Home() {
       setElapsedSeconds((performance.now() - startedAt) / 1000);
       applyResult(trimmed, payload, false, true);
       setLoadStatus("done");
+      setRiskFindings([]);
+      setRisksError("");
+      void fetchRisks(trimmed, payload.items);
     } catch (err) {
       if (!handledError) {
         setElapsedSeconds((performance.now() - startedAt) / 1000);
@@ -617,6 +755,7 @@ export default function Home() {
       applyResult(baseRequest, payload.result, false, false);
       setChanges(payload.changes);
       setReplySubmitted(false);
+      void fetchRisks(baseRequest, payload.result.items);
     } catch (err) {
       const isTimeout = err instanceof DOMException && err.name === "AbortError";
       setUpdateError(
@@ -1377,6 +1516,12 @@ export default function Home() {
                           label: `Questions (${questions.length})`,
                           icon: <TabIcon tab="questions" />,
                         },
+                        {
+                          id: "tab-risks",
+                          label: "Risks",
+                          badge: isRisksLoading ? "…" : riskFindings.length,
+                          icon: <TabIcon tab="risks" />,
+                        },
                       ]}
                       activeIndex={TAB_KEYS.indexOf(activeTab)}
                       onChange={(index) => handleTabChange(TAB_KEYS[index])}
@@ -1786,6 +1931,126 @@ export default function Home() {
                           );
                         })}
                       </div>
+                    </div>
+
+                    {/* Tab 5: Risks */}
+                    <div
+                      role="tabpanel"
+                      aria-labelledby="tab-risks"
+                      hidden={activeTab !== "risks"}
+                      className="space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500">
+                            Risks &amp; implied needs
+                          </h3>
+                          <p className="mt-1 text-sm text-stone-600">
+                            Contradictions or unstated technical and legal needs spotted in the request.
+                          </p>
+                        </div>
+                        {!isRisksLoading && hasResult && !isMockPreview && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void fetchRisks((analyzedText || requestText).trim(), items)
+                            }
+                            className="inline-flex items-center rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                          >
+                            Rescan risks
+                          </button>
+                        )}
+                      </div>
+
+                      {isRisksLoading ? (
+                        <div
+                          role="status"
+                          className="flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-50/70 p-4 text-sm text-stone-700"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-stone-300 border-t-stone-800"
+                          />
+                          <span>Scanning for contradictions and implied needs…</span>
+                        </div>
+                      ) : risksError ? (
+                        <div
+                          role="alert"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+                        >
+                          <span>{risksError}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void fetchRisks((analyzedText || requestText).trim(), items)
+                            }
+                            className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-900 transition hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-900"
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      ) : riskFindings.length === 0 ? (
+                        <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 text-sm text-stone-600">
+                          No contradictions or missing implied needs found.
+                        </div>
+                      ) : (
+                        <ul className="space-y-3">
+                          {riskFindings.map((finding) => {
+                            const sev = SEVERITY_BADGE[finding.severity];
+                            return (
+                              <li
+                                key={finding.id}
+                                className="space-y-3 rounded-xl border border-stone-200 bg-stone-50/60 p-4"
+                              >
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span
+                                    className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${sev.classes}`}
+                                  >
+                                    {sev.text}
+                                  </span>
+                                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-xs font-medium text-stone-700">
+                                    {KIND_LABEL[finding.kind]}
+                                  </span>
+                                </div>
+
+                                <h4 className="text-sm font-semibold text-stone-900">
+                                  {finding.title}
+                                </h4>
+
+                                {finding.quote && (
+                                  <blockquote className="rounded-lg border border-stone-200/80 bg-white px-3 py-2 text-xs italic leading-relaxed text-stone-700">
+                                    &ldquo;{finding.quote}&rdquo;
+                                  </blockquote>
+                                )}
+
+                                <p className="text-sm leading-relaxed text-stone-700">
+                                  {finding.reason}
+                                </p>
+
+                                {finding.question && (
+                                  <div className="flex flex-col gap-2 rounded-lg border border-stone-200/80 bg-white p-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <div className="min-w-0 flex-1">
+                                      <p className="text-[11px] font-semibold tracking-wider uppercase text-stone-500">
+                                        Question for client
+                                      </p>
+                                      <p className="mt-1 text-sm text-stone-900">
+                                        {finding.question}
+                                      </p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => copyText("Risk question", finding.question)}
+                                      className="shrink-0 self-start rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-800 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                                    >
+                                      Copy question
+                                    </button>
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -39,6 +39,7 @@ export interface GooeyNavItem {
   label: string;
   href?: string;
   icon?: ReactNode;
+  badge?: string | number;
   id?: string;
 }
 
@@ -822,7 +823,7 @@ export default function GooeyNav({
     engineRef.current?.go(current);
   }, [current]);
 
-  const itemKey = items.map((item) => item.label).join("|");
+  const itemKey = items.map((item) => `${item.label}:${item.badge ?? ""}`).join("|");
   useEffect(() => {
     engineRef.current?.refresh();
   }, [pillColor, palette, gooeyness, size, frame, itemKey]);
@@ -835,6 +836,11 @@ export default function GooeyNav({
         <>
           {item.icon && <span className="gooey-nav__icon">{item.icon}</span>}
           {item.label && <span className="gooey-nav__label">{item.label}</span>}
+          {item.badge !== undefined && item.badge !== "" && (
+            <span className="ml-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-stone-500/20 px-1.5 py-0.5 text-[10px] leading-none font-semibold tabular-nums">
+              {item.badge}
+            </span>
+          )}
         </>
       );
       if (!interactive) {
