@@ -258,9 +258,10 @@ The repo includes 15 synthetic client requests (covering websites, mobile apps, 
 
 ## Testing
 
-Two PowerShell regression scripts live in `scripts/`:
+PowerShell regression scripts live in `scripts/`:
 
 - [scripts/test_update.ps1](scripts/test_update.ps1) — runs 8 end-to-end checks against `POST /api/update` (partial reply, Hinglish reply with new feature addition, off-topic chatter ignored, empty reply 400, prompt injection resistance, double submit, invalid request bodies, and mixed requirement + off-topic reply).
+- [scripts/test_risks.ps1](scripts/test_risks.ps1) — runs 8 end-to-end checks against `POST /api/risks` (3 implied-requirement cases, 3 conflict cases, a clean request expecting zero findings, and a prompt-injection case).
 - [scripts/test_15_samples.ps1](scripts/test_15_samples.ps1) — runs all 15 sample client requests against `POST /api/analyze` and verifies quote grounding, vague-term rules, creative/software category separation, and key-decision fallbacks.
 
 ### How to run the tests
@@ -270,12 +271,16 @@ Two PowerShell regression scripts live in `scripts/`:
    ```powershell
    pwsh -NoProfile -File scripts/test_update.ps1
    ```
-3. Run the 15-sample regression check (split into two batches or wait 60s between runs to stay within the 20 req/min per-IP rate limit):
+3. Run the `/api/risks` test suite:
+   ```powershell
+   pwsh -NoProfile -File scripts/test_risks.ps1
+   ```
+4. Run the 15-sample regression check (split into two batches or wait 60s between runs to stay within the 20 req/min per-IP rate limit):
    ```powershell
    pwsh -NoProfile -File scripts/test_15_samples.ps1 -StartIdx 1 -EndIdx 7
    pwsh -NoProfile -File scripts/test_15_samples.ps1 -StartIdx 8 -EndIdx 15
    ```
-4. Verify lint and production build:
+5. Verify lint and production build:
    ```powershell
    npm run lint
    npm run build
