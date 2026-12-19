@@ -18,6 +18,8 @@ import {
   type RawQuestionInput,
 } from "@/lib/guardrails";
 
+export const maxDuration = 30;
+
 const MIN_CHARS = 10;
 const MAX_CHARS = 4000;
 

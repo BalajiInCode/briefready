@@ -19,6 +19,8 @@ import {
   type RequestType,
 } from "@/lib/guardrails";
 
+export const maxDuration = 30;
+
 const MIN_REQUEST_CHARS = 10;
 const MIN_REPLY_CHARS = 5;
 const MAX_CHARS = 4000;
