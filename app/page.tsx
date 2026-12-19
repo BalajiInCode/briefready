@@ -962,11 +962,11 @@ export default function Home() {
           </h1>
 
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <p className="max-w-xl text-sm leading-relaxed text-stone-500">
+            <p className="max-w-xl font-serif text-sm leading-relaxed text-stone-600">
               Paste the request. You get what is confirmed, what is unclear, what is missing — plus
               a draft brief, a checklist and the questions to send back.
             </p>
-            <span className="shrink-0 text-[11px] font-medium tracking-[0.14em] uppercase text-stone-400">
+            <span className="shrink-0 font-serif text-[11px] font-medium tracking-[0.14em] uppercase text-stone-500">
               TERRABIOME · BRIEFREADY
             </span>
           </div>
@@ -984,7 +984,7 @@ export default function Home() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor={requestId}
-                  className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500"
+                  className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600"
                 >
                   Client request
                 </label>
@@ -1132,7 +1132,7 @@ export default function Home() {
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="client-reply-input"
-                      className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500"
+                      className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600"
                     >
                       Client reply
                     </label>
@@ -1280,35 +1280,37 @@ export default function Home() {
               </div>
             ) : !hasResult ? (
               <div className="min-w-0 rounded-2xl border border-dashed border-stone-300 bg-white/75 p-6 sm:p-8">
-                <h2 className="text-base font-semibold text-stone-900">Nothing analyzed yet</h2>
+                <h2 className="font-serif text-base font-semibold text-stone-900">
+                  Nothing analyzed yet
+                </h2>
                 <p className="mt-1 text-sm text-stone-500">
                   Add a request on the left and you will see a review of it here.
                 </p>
 
                 <ol className="mt-6 space-y-4">
                   <li className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-xs font-medium text-stone-600">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white font-serif text-xs font-medium text-stone-600">
                       1
                     </span>
-                    <p className="text-sm leading-relaxed text-stone-600">
+                    <p className="font-serif text-sm font-medium leading-relaxed text-stone-700">
                       Paste the client message, or load a sample from the dropdown.
                     </p>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-xs font-medium text-stone-600">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white font-serif text-xs font-medium text-stone-600">
                       2
                     </span>
-                    <p className="text-sm leading-relaxed text-stone-600">
-                      Press <strong className="font-semibold text-stone-800">Analyze</strong>. The
+                    <p className="font-serif text-sm font-medium leading-relaxed text-stone-700">
+                      Press <strong className="font-semibold text-stone-900">Analyze</strong>. The
                       request is read for what it states, what it leaves open and what it never
                       mentions.
                     </p>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-xs font-medium text-stone-600">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white font-serif text-xs font-medium text-stone-600">
                       3
                     </span>
-                    <p className="text-sm leading-relaxed text-stone-600">
+                    <p className="font-serif text-sm font-medium leading-relaxed text-stone-700">
                       Work through the four tabs — edit anything, then copy the brief, checklist and
                       questions back to your client.
                     </p>
@@ -1348,7 +1350,7 @@ export default function Home() {
                 {changes !== null && (
                   <div className="min-w-0 rounded-2xl border border-sky-200/90 bg-sky-50/70 p-4 shadow-xs sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-sky-900">
+                      <h2 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-sky-900">
                         What changed ({changes.length})
                       </h2>
                       <button
@@ -1396,7 +1398,7 @@ export default function Home() {
                 {/* Top-right card: Original request with vague words highlighted */}
                 <div className="min-w-0 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500">
+                    <h2 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600">
                       Original request
                     </h2>
                     {isMockPreview && (
@@ -1436,7 +1438,7 @@ export default function Home() {
                 {/* Export & client link actions */}
                 <div className="min-w-0 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500">
+                    <span className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600">
                       Export &amp; share
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1567,7 +1569,7 @@ export default function Home() {
                                   aria-hidden="true"
                                   className={`h-2 w-2 rounded-full ${style.dot}`}
                                 />
-                                <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-700">
+                                <h3 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-700">
                                   {style.heading}
                                 </h3>
                                 <span className="text-xs font-medium text-stone-400">
@@ -1732,7 +1734,7 @@ export default function Home() {
                       <div>
                         <label
                           htmlFor="brief-summary"
-                          className="block text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500"
+                          className="block font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600"
                         >
                           Draft summary (editable)
                         </label>
@@ -1747,7 +1749,7 @@ export default function Home() {
 
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div className="min-w-0 rounded-xl border border-emerald-200/90 bg-emerald-50/70 p-4">
-                          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-emerald-900">
+                          <h3 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-emerald-900">
                             Confirmed scope ({confirmedItems.length})
                           </h3>
                           {confirmedItems.length === 0 ? (
@@ -1762,7 +1764,7 @@ export default function Home() {
                         </div>
 
                         <div className="min-w-0 rounded-xl border border-amber-200/90 bg-amber-50/70 p-4">
-                          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-amber-900">
+                          <h3 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-amber-900">
                             To be confirmed ({openItems.length})
                           </h3>
                           {openItems.length === 0 ? (
@@ -1786,7 +1788,7 @@ export default function Home() {
                       className="space-y-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500">
+                        <h3 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600">
                           Deliverables checklist
                         </h3>
                         <button
@@ -1942,7 +1944,7 @@ export default function Home() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-500">
+                          <h3 className="font-serif text-[11px] font-semibold tracking-[0.12em] uppercase text-stone-600">
                             Risks &amp; implied needs
                           </h3>
                           <p className="mt-1 text-sm text-stone-600">
@@ -2013,7 +2015,7 @@ export default function Home() {
                                   </span>
                                 </div>
 
-                                <h4 className="text-sm font-semibold text-stone-900">
+                                <h4 className="font-serif text-sm font-semibold text-stone-900">
                                   {finding.title}
                                 </h4>
 

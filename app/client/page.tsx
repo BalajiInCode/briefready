@@ -96,7 +96,7 @@ export default function ClientReplyPage() {
           <h1 className="mt-4 font-serif text-2xl font-normal tracking-tight text-stone-950 sm:text-3xl">
             Quick questions before work begins
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-stone-500">
+          <p className="mt-2 font-serif text-sm leading-relaxed text-stone-600">
             Answer what you know below, then click <strong>Copy my reply</strong> and send it back.
             Nothing is uploaded or stored on a server.
           </p>
@@ -115,7 +115,9 @@ export default function ClientReplyPage() {
             role="alert"
             className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900"
           >
-            <h2 className="font-semibold text-rose-950">This question link is broken or empty</h2>
+            <h2 className="font-serif font-semibold text-rose-950">
+              This question link is broken or empty
+            </h2>
             <p className="mt-1.5 leading-relaxed">
               The link appears incomplete or damaged. Please ask your builder to create a fresh
               question link and send it again.
@@ -143,7 +145,7 @@ export default function ClientReplyPage() {
                   </div>
                   <label
                     htmlFor={inputId}
-                    className="mt-2 block break-words text-sm font-medium leading-relaxed text-stone-900"
+                    className="mt-2 block break-words font-serif text-sm font-medium leading-relaxed text-stone-900"
                   >
                     {q.question}
                   </label>
