@@ -19,6 +19,71 @@ Freelancers, student builders, and small teams often receive short, vague reques
 
 ---
 
+## What's new in Round 3: how to try each improvement
+
+### 1. Client reply update
+
+After a client replies to your follow-up questions, you do not have to re-analyze everything from scratch. BriefReady compares the client's reply against your current review items, verifies every new quote word-for-word against the reply, and highlights contradictions or new scope. Changed and newly added items appear in a clear **What changed** panel and get a small badge inside the **Review** tab.
+
+**Try it on https://briefready-kohl-ten.vercel.app:**
+1. Pick a sample (for example, *9. Cafe logo & poster*) or paste a request and click **Analyze**.
+2. In the **Client reply** box below the request card, paste a reply such as `Budget is Rs 25,000, deadline is 25 May, PNG + PDF formats, and add WhatsApp order alerts.`
+3. Click **Update brief** (or press `Ctrl+Enter`) and check the **What changed** summary above the tabs plus the updated items in **Review**.
+
+### 2. Risks tab
+
+Client requests often hide costly technical work (such as login systems, payment gateways, or print bleed specs) or contain conflicting requirements. Whenever you analyze or update a request, BriefReady scans for contradictions and implied needs in the background without blocking your main brief. Each finding shows a severity label (`High`, `Medium`, or `Low`), its kind (`Conflict` or `Implied need`), a verified quote, the reason it matters, and a ready-to-copy client question.
+
+**Try it on https://briefready-kohl-ten.vercel.app:**
+1. Paste a request with hidden complexity (for example, *"Build an e-commerce store with member login, online checkout, and WhatsApp order alerts"*) and click **Analyze**.
+2. Click the **Risks** tab (the 5th tab, showing a live finding count badge).
+3. Review the severity and kind badges, read the quoted trigger and reason, and click **Copy question** on any card you want to clarify.
+
+### 3. Export, print and client link
+
+Once your brief and questions are ready, you can take them straight out of BriefReady without setting up an account. You can download a structured `.md` file, print or save a clean PDF layout, or generate a shareable `/client#<data>` link that stores the questions right inside the URL fragment. Your client can open the link with no login, type answers under each question, and copy a formatted plain-text reply back to you.
+
+**Try it on https://briefready-kohl-ten.vercel.app:**
+1. Analyze a request and open the **Export & share** bar above the tabs.
+2. Click **Download Markdown** to save a `.md` brief, or click **Print / Save as PDF** to preview the print-formatted layout.
+3. Click **Create client link**, copy and open the `/client#...` link in a new tab, fill in a couple of answers, and click **Copy my reply**.
+
+---
+
+## Architecture
+
+BriefReady runs with zero database — all state lives in the browser (`sessionStorage`) and shareable client links (`/client#<data>`), while three Next.js App Router API routes share deterministic validation, quote verification, and Gemini helpers under `lib/`:
+
+```text
++-------------------------------------------------------------------+
+| Browser (Next.js Client Components, no database)                  |
+|  - app/page.tsx: Analyze, Client reply update, Export, Risks tab  |
+|  - sessionStorage: preserves request, review, reply, and risks    |
+|  - app/client/page.tsx: decodes /client#<data> locally in browser |
++-------------------------------------------------------------------+
+          |                    |                    |
+          v                    v                    v
+   POST /api/analyze    POST /api/update     POST /api/risks
+          \                    |                    /
+           +-------------------+-------------------+
+                               |
+                               v
++-------------------------------------------------------------------+
+| Shared Server Helpers (lib/)                                      |
+|  - lib/rate-limit.ts   (20 req/min per-IP limiter)                |
+|  - lib/validation.ts   (JSON, length, control-char & item checks) |
+|  - lib/gemini.ts       (25s AbortController timeout + 1 retry)    |
+|  - lib/guardrails.ts   (quote verification, vague words, fallback)|
+|  - lib/implied.ts      (deterministic implied-need rules)         |
+|  - lib/types.ts        (shared TypeScript contracts)              |
++-------------------------------------------------------------------+
+                               |
+                               v
+                 Gemini API (@google/genai)
+```
+
+---
+
 ## How It Works
 
 The frontend ([app/page.tsx](app/page.tsx)) sends the client request to a single Next.js App Router API route (`POST /api/analyze` in [app/api/analyze/route.ts](app/api/analyze/route.ts)), which combines `@google/genai` structured JSON output with deterministic TypeScript guardrails:
@@ -43,7 +108,7 @@ The frontend ([app/page.tsx](app/page.tsx)) sends the client request to a single
 5. **API Safety & Hardening**
    - Input length is enforced between **10** and **4,000** characters.
    - Requests are wrapped in `<request>...</request>` tags with a system instruction treating user input strictly as data.
-   - In-memory per-IP rate limiting (~10 requests/minute) and safe error mapping (`429` / `503` / `502`) prevent raw errors or API keys from leaking.
+   - In-memory per-IP rate limiting (20 requests/minute) and safe error mapping (`400` / `429` / `502` / `504`) prevent raw errors or API keys from leaking.
    - Transient Gemini/JSON failures are retried once before returning a friendly error message.
 
 ---
@@ -215,7 +280,7 @@ The repo includes 15 synthetic client requests (covering websites, mobile apps, 
    npm install
    ```
 
-2. **Create `.env.local` in the project root** (already gitignored via `.env*`):
+2. **Copy `.env.example` to `.env.local` in the project root** (`.env.local` is gitignored via `.env*`):
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
    GEMINI_MODEL=gemini-3.5-flash-lite
@@ -288,9 +353,18 @@ PowerShell regression scripts live in `scripts/`:
 
 ---
 
+## Roadmap
+
+- **Now (done):** Request analyzer (`/api/analyze`), quote-verified client reply updates (`/api/update`), non-blocking conflict and implied-need risk scanner (`/api/risks`), Markdown & Print/PDF export, no-login `/client#<data>` reply links, and `sessionStorage` tab persistence.
+- **Next:** Expanded Hinglish rules and regional terminology coverage, saved briefs with user accounts, and team sharing workspaces.
+- **Later:** Integrations with WhatsApp and email, reusable brief templates by project type, and a brief quality/readiness evaluation score.
+
+---
+
 ## Known Limitations
 
-- **Serverless rate limiting is in-memory:** The ~10 req/min IP limiter uses an in-memory `Map`, so counters reset on cold starts and are not shared across multiple serverless instances.
-- **Input size & rule-layer scope:** Requests are limited to 10–4,000 characters. While Gemini understands Hinglish requests, most deterministic vague-word rules and the fixed key-decision checklist (such as `"Pages or screens needed"`) are tuned primarily for English website/software briefs.
-- **No persistence or user accounts:** BriefReady does not store requests, briefs, or edit history in a database; refreshing the page clears the current session.
-- **Draft output only:** Generated briefs, labels, and questions are drafts and still require human review before sending to a client.
+- **Serverless rate limiting is in-memory:** The 20 req/min per-IP limiter (`lib/rate-limit.ts`) uses an in-memory `Map`, so counters reset on serverless cold starts and are not shared across multiple Vercel instances.
+- **Session persistence is tab-scoped (no database or accounts):** The current session (request, review, reply, and risks) is saved in `sessionStorage` so a page refresh keeps your work, but closing the browser tab clears it and briefs are not synced across devices.
+- **Client link size:** `/client#<data>` links encode all questions inside the URL hash with no backend storage; very long question sets (over ~6,000 characters) may be truncated by some messaging apps.
+- **Input bounds & rule-layer coverage:** Requests are capped at 10–4,000 characters, replies at 5–4,000 characters, and item lists at 40 items. While Gemini handles Hinglish well, deterministic vague-word and implied-need rules cover a curated set of common English and Hinglish terms.
+- **Draft output only:** Generated briefs, risk findings, and client questions are starting drafts and still require human review before sending to a client.
